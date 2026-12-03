@@ -5,12 +5,73 @@ brew-clean() {
 }
 
 brew-add() {
-    brew bundle add --install --verbose --global "$@"
+    if [[ ${1-} == "--cask "?* ]]; then
+        set -- --cask "${1#--cask }" "${@:2}"
+    fi
+    brew bundle add --verbose --global "$@" && brew-install
 }
 
 brew-remove() {
-    brew uninstall "$@" &&
-        brew bundle remove --verbose --global "$@"
+    local brewfile="${XDG_CONFIG_HOME:-$HOME/.config}/homebrew/Brewfile"
+    local installed package arg
+    local -a entries=()
+    if [[ ${1-} == "--cask "?* ]]; then
+        set -- --cask "${1#--cask }" "${@:2}"
+    fi
+    for arg in "$@"; do
+        case "$arg" in
+        -n | --dry-run | -h | --help)
+            brew uninstall "$@"
+            return
+            ;;
+        -f | --force | --zap | --ignore-dependencies) ;;
+        *) entries+=("$arg") ;;
+        esac
+    done
+    if [[ ! -f $brewfile || ! -w $brewfile ]]; then
+        echo "Cannot update $brewfile. Check the Brewfile link before uninstalling." >&2
+        return 1
+    fi
+    installed=$(brew list --full-name -1) || return
+    # Bundle matches literal names, while uninstall accepts a tapped package's short name.
+    while IFS= read -r package; do
+        [[ $package == */* ]] || continue
+        for arg in "$@"; do
+            case "$arg" in
+            "$package") entries+=("${package##*/}") ;;
+            "${package##*/}") entries+=("$package") ;;
+            esac
+        done
+    done <<<"$installed"
+    brew uninstall "$@" && brew bundle remove --verbose --file="$brewfile" "${entries[@]}"
+}
+
+brew-tap-remove() {
+    local brewfile="${XDG_CONFIG_HOME:-$HOME/.config}/homebrew/Brewfile"
+    local installed tap
+    if [[ $# -eq 0 ]]; then
+        echo "Usage: brew-tap-remove owner/repo [...]" >&2
+        return 2
+    fi
+    if [[ ! -f $brewfile || ! -w $brewfile ]]; then
+        echo "Cannot update $brewfile. Check the Brewfile link before untapping." >&2
+        return 1
+    fi
+    installed=$(brew tap) || return
+    for tap in "$@"; do
+        if [[ ! $tap =~ ^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$ ]]; then
+            echo "Expected a lowercase tap name (owner/repo): $tap" >&2
+            return 2
+        fi
+        if grep -Fxq -- "$tap" <<<"$installed"; then
+            brew untap "$tap" || return
+        fi
+        brew bundle remove --tap --file="$brewfile" "$tap" || return
+    done
+}
+
+brew-tap-clean() {
+    brew bundle cleanup --tap --file="${XDG_CONFIG_HOME:-$HOME/.config}/homebrew/Brewfile"
 }
 
 brew-install() {
@@ -174,8 +235,8 @@ switch-theme() {
     local themes="$HOME/.config/alacritty/themes"
     local active="$HOME/.config/alacritty/theme.toml"
     case "${1:-}" in
-    light) cp "${themes}/alabaster.toml" "$active" ;;
-    dark) cp "${themes}/catpuccin_mocha.toml" "$active" ;;
+    light) cp "${themes}/apple_system_colors_light.toml" "$active" ;;
+    dark) cp "${themes}/apple_classic.toml" "$active" ;;
     *)
         echo "Usage: switch-theme [light|dark]" >&2
         return 2

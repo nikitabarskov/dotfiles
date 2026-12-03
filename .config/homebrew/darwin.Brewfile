@@ -1,5 +1,5 @@
+tap "anomalyco/tap"
 tap "dmtrkovalenko/fff", "https://github.com/dmtrKovalenko/homebrew-fff"
-tap "grafana/grafana", trusted: { casks: ["alloy"] }
 tap "nikitabobko/tap", trusted: { formulae: ["aerospace"] }
 # Automatic configure script builder
 brew "autoconf"
@@ -69,8 +69,6 @@ brew "dmtrkovalenko/fff/fff-mcp", trusted: true
 cask "1password"
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace", trusted: true
-# GPU-accelerated terminal emulator
-cask "alacritty"
 # Communication with Canon EOS cameras
 cask "canon-eos-utility"
 # Voice and text chat software
@@ -79,9 +77,14 @@ cask "discord"
 cask "duckduckgo"
 # Collaborative team software
 cask "figma"
+# Iosevka patched with Nerd Fonts developer icons
 cask "font-iosevka-nerd-font"
+# Iosevka Term patched with Nerd Fonts developer icons
 cask "font-iosevka-term-nerd-font"
+# San Francisco Mono with programming ligatures and Nerd Fonts icons
 cask "font-sf-mono-nerd-font-ligaturized"
+# Terminal emulator that uses platform-native UI and GPU acceleration
+cask "ghostty"
 # Chromium-based web browser
 cask "helium-browser"
 # App to write, plan, collaborate, and get organised
