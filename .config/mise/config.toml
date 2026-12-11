@@ -5,7 +5,6 @@ difftastic = "latest"
 fzf = "latest"
 gh = "latest"
 helix = "latest"
-"pipx:headroom-ai" = { version = "latest", extras = "all", minimum_release_age = "1d" }
 just = "latest"
 lazydocker = "latest"
 lazygit = "latest"

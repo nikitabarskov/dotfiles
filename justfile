@@ -21,9 +21,6 @@ validate:
     zsh -fn .environment
     shfmt --diff .
 
-restart-headroom:
-    headroom install restart
-
 mise_args := ""
 
 upgrade target="":

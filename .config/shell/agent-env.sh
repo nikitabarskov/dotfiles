@@ -4,8 +4,7 @@
 # ~/.zshenv (every zsh invocation, including non-interactive `-c`) and via
 # BASH_ENV (every non-interactive bash invocation). Without this, those
 # shells inherit a one-time PATH snapshot that goes stale as soon as a new
-# mise tool is installed, and never see the claudeh/codexh wrappers below
-# since aliases don't expand in non-interactive shells.
+# mise tool is installed.
 
 case "$-" in
 *i*) ;;
@@ -32,15 +31,3 @@ if [ -n "${ZSH_VERSION:-}" ]; then
   # shellcheck disable=SC2034,SC3044
   typeset -U path PATH
 fi
-
-# Headroom-proxied CLI entry points. Functions (not aliases) so they also
-# work when invoked from a non-interactive script — e.g. one agent shelling
-# out to hand off work to the other.
-agent_proxy_url="http://127.0.0.1:${HEADROOM_PROXY_PORT:-8787}"
-export ANTHROPIC_BASE_URL="$agent_proxy_url"
-export OPENAI_BASE_URL="$agent_proxy_url/v1"
-
-claudeh() { claude "$@"; }
-codexh() { codex "$@"; }
-
-unset agent_proxy_url

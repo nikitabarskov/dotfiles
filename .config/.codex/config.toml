@@ -1,16 +1,9 @@
 model = "gpt-6.2-sol"
-model_provider = "headroom"
 model_reasoning_effort = "low"
-openai_base_url = "http://127.0.0.1:8787/v1"
 service_tier = "default"
 
 [mcp_servers.fff]
 command = "fff-mcp"
-default_tools_approval_mode = "approve"
-
-[mcp_servers.headroom]
-args = ["mcp", "serve"]
-command = "headroom"
 default_tools_approval_mode = "approve"
 
 [mcp_servers.inspect]
@@ -28,15 +21,6 @@ default_tools_approval_mode = "approve"
 [mcp_servers.weave]
 command = "weave-mcp"
 default_tools_approval_mode = "approve"
-
-[model_providers.headroom]
-base_url = "http://127.0.0.1:8787/v1"
-name = "OpenAI via Headroom proxy"
-requires_openai_auth = true
-supports_websockets = true
-
-[model_providers.headroom.env_http_headers]
-X-Headroom-Project = "HEADROOM_PROJECT"
 
 [projects."/Users/nikitabarskov/gh/infra"]
 trust_level = "trusted"

@@ -25,10 +25,9 @@ a model switch that did not occur.
 Give delegates the work order's goal, files, constraints, non-goals, proof,
 output, and relevant context. Assign disjoint ownership for parallel edits;
 integrate dependent work serially. Use native agent tools when suitable. For
-another CLI, use the configured claudeh/codexh wrapper, preserve
-sandbox/approval settings, and resume the same task when useful. Never disable
-safeguards to make dispatch easier. If delegation is unavailable, execute
-locally when possible.
+another CLI, use `claude` or `codex` directly, preserve sandbox/approval
+settings, and resume the same task when useful. Never disable safeguards to make
+dispatch easier. If delegation is unavailable, execute locally when possible.
 
 Resolve routine implementation choices within the plan. Revisit the plan for
 changes to architecture, public contracts, data safety, or scope. Mark such

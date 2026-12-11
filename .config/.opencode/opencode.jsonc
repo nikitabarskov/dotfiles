@@ -5,7 +5,6 @@
     "fff_*": "allow",
     "inspect_*": "allow",
     "sem_*": "allow",
-    "headroom_*": "allow",
   },
   "mcp": {
     "fff": {
@@ -32,31 +31,6 @@
       "url": "https://mcp.linear.app/mcp",
       "enabled": true,
       "type": "remote",
-    },
-  },
-  "provider": {
-    "headroom": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "Headroom Proxy",
-      "options": {
-        "baseURL": "http://127.0.0.1:8787/v1",
-      },
-      "models": {
-        "gpt-4o": {
-          "name": "GPT-4o",
-          "limit": {
-            "context": 128000,
-            "output": 16384,
-          },
-        },
-        "gpt-4.1": {
-          "name": "GPT-4.1",
-          "limit": {
-            "context": 1048576,
-            "output": 32768,
-          },
-        },
-      },
     },
   },
 }

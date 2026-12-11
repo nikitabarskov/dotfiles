@@ -97,8 +97,7 @@ only.
 
 - **Group A — the default tier is sufficient:** `git-commit`, `pr`,
   `update-readme`, `write-docs`, `create-skill`, `create-system-prompt`,
-  `edit-article`, `headroom-check`. These skills have small, clear inputs. Do
-  not do the check.
+  `edit-article`. These skills have small, clear inputs. Do not do the check.
 - **Group B — these skills need judgement:** all `review-*` skills and
   `design-doc`. Use the default tier, but tell the user when the change has high
   risk.
@@ -131,36 +130,12 @@ Rules:
   or framework routing. `sem_impact` tells you when its result can be
   incomplete. Then confirm with `fff` `grep`.
 
-## Headroom (`headroom_*`)
+## Context size
 
-Headroom decreases the number of tokens in three layers:
+RTK filters shell output through a Claude Code hook before it enters the
+context.
 
-1. **RTK** filters shell output before it enters the context (60–99%).
-2. **The Headroom proxy** compresses API responses
-   (`headroom proxy --port 8787`). Configure it one time.
-3. **The Headroom MCP server** compresses large content that the other two
-   layers did not catch (file reads, MCP results).
-
-Start a session with `claudeh` (Claude Code) or `codexh` (Codex) when token
-savings are important. These wrappers run `headroom wrap`, which supplies the
-proxy, the retrieve tool, and the `agent-90` profile. They are defined in
-`.config/shell/agent-env.sh` and are available in non-interactive shells. When
-you start the other CLI from a session, use `claudeh` or `codexh`. Do not use
-the bare `claude` or `codex` command.
-
-MCP tools: `headroom_compress` (a large result that is already in the context),
-`headroom_retrieve` (get the full text by hash), `headroom_stats`.
-
-Rules:
-
-- **Compress content before you reason about it**, not after.
-- **Headroom is lossless.** You can get the original by hash.
-- **Use RTK first, the MCP server second.** RTK stops the output at its source.
 - **Keep sessions short.** The cache-write cost increases with the length.
   Compact the session, or start a new one, between different tasks.
-- **Do not keep stale reads.** Read and Glob output is not compressed
-  automatically, thus it accumulates. Use `sem_find` instead of a second read of
-  a file, and compress large results when you are done with them.
-- **Publish TOIN patterns.** When `headroom perf` shows patterns with sufficient
-  samples, run `python -m headroom.cli.toin_publish --min-observations <n>` with
-  the threshold that it reports.
+- **Do not keep stale reads.** Use `sem_find` instead of a second read of a
+  file.

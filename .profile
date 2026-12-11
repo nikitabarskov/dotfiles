@@ -32,7 +32,7 @@ export QT_SCALE_FACTOR=2
 
 . "$HOME/.cargo/env"
 
-# Same bootstrap .zshenv gives zsh: mise activation + claudeh/codexh, plus
+# Same bootstrap .zshenv gives zsh: PATH with mise shims, plus
 # BASH_ENV so non-interactive bash children (agent Bash tools) get it too.
 [ -f "$HOME/.config/shell/agent-env.sh" ] && . "$HOME/.config/shell/agent-env.sh"
 export BASH_ENV="$HOME/.config/shell/agent-env.sh"
