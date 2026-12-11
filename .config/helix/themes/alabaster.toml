@@ -31,7 +31,6 @@
 "constant" = "constants"
 "punctuation" = "punctuation"
 
-
 "error" = { fg = "red", bg = "bg_error" }
 "warning" = { fg = "orange" }
 "hint" = { fg = "gray", bg = "bg_hint" }
