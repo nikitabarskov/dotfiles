@@ -4,19 +4,7 @@
     "allow": ["mcp__fff", "mcp__inspect", "mcp__sem"]
   },
   "model": "opus[1m]",
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook claude"
-          }
-        ]
-      }
-    ]
-  },
+  "disableAllHooks": true,
   "enabledPlugins": {
     "figma@claude-plugins-official": true,
     "mattpocock-skills@claude-plugins-official": true
