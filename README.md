@@ -72,12 +72,18 @@ real file, breaking the symlink. RTK instructions are managed manually in
 
 ## Agent skills
 
-`.agents/skills/` is the single source of truth for shared agent skills
-(OpenCode, Claude Code, Codex). `install.sh` symlinks the whole `.agents/`
-directory to `~/.agents/`.
+Personal skills live in
+[nikitabarskov/skills](https://github.com/nikitabarskov/skills), checked out at
+`~/personal/skills`. `install.sh` installs them with the
+[`skills`](https://github.com/vercel-labs/skills) CLI (from mise) into
+`~/.agents/skills`. Codex and OpenCode read that folder. Claude Code gets one
+symlink for each skill in `~/.claude/skills`.
 
-To add a new skill, create `.agents/skills/<name>/SKILL.md` with the required
-frontmatter (`name`, `description`).
+Add or change a skill in the skills repository, push, then run:
+
+```bash
+skills update --global --yes
+```
 
 ## Git signing
 

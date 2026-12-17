@@ -14,6 +14,7 @@ node = "latest"
 "cargo:https://github.com/Ataraxy-Labs/inspect" = { version = "latest", crate = "inspect-mcp" }
 "cargo:https://github.com/Ataraxy-Labs/sem" = { version = "latest", crate = "sem-mcp" }
 "npm:ccusage" = "latest"
+"npm:skills" = "latest"
 pandoc = "latest"
 ripgrep = "latest"
 rtk = "latest"

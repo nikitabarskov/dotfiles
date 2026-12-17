@@ -44,15 +44,22 @@ ln -fsv "${dir}/.config/tmux/tmux.conf" "${XDG_CONFIG_HOME}/tmux/tmux.conf"
 
 # AI agent global instructions (shared across Claude Code, OpenCode, Codex)
 mkdir -p "${HOME}/.claude" "${XDG_CONFIG_HOME}/opencode" "${HOME}/.codex"
-[ -e "${HOME}/.agents" ] && rm -rf "${HOME}/.agents"
-ln -fsv "${dir}/.agents" "${HOME}/.agents"
 ln -fsv "${dir}/.config/agents/AGENTS.md" "${HOME}/.claude/CLAUDE.md"
 ln -fsv "${dir}/.config/agents/AGENTS.md" "${XDG_CONFIG_HOME}/opencode/AGENTS.md"
 ln -fsv "${dir}/.config/agents/AGENTS.md" "${HOME}/.codex/AGENTS.md"
 # AI agent tool configs
 ln -fsv "${dir}/.config/.claude/settings.json" "${HOME}/.claude/settings.json"
-[ -e "${HOME}/.claude/skills" ] && rm -rf "${HOME}/.claude/skills"
-ln -fsv "${dir}/.agents/skills" "${HOME}/.claude/skills"
+
+# Personal agent skills from github.com/nikitabarskov/skills.
+# Earlier versions linked these two folders into this repository.
+[ -L "${HOME}/.agents" ] && rm "${HOME}/.agents"
+[ -L "${HOME}/.claude/skills" ] && rm "${HOME}/.claude/skills"
+if command -v skills >/dev/null 2>&1; then
+  DISABLE_TELEMETRY=1 skills add nikitabarskov/skills --global \
+    -a claude-code -a codex -a opencode --skill '*' --yes || exit 1
+else
+  echo "skills CLI not found: run 'mise install', then re-run install.sh"
+fi
 
 # MCP servers for Claude Code (user scope, stored in ~/.claude.json)
 claude_mcp_replace() {
