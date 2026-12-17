@@ -93,6 +93,8 @@ cask "notion"
 cask "openusage"
 # Replacement for Docker Desktop
 cask "orbstack"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Instant messaging application focusing on security
 cask "signal"
 # Team communication and collaboration software
