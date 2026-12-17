@@ -173,6 +173,33 @@ wtr() {
     git worktree remove "$@"
 }
 
+# Print the branch of each worktree, one per line.
+wt-branches() {
+    git worktree list --porcelain | awk '/^branch refs\/heads\// {print substr($0, 19)}'
+}
+
+# Jump to the worktree that has the branch checked out.
+wtj() {
+    if [[ $# -ne 1 ]]; then
+        echo "Usage: wtj <branch>" >&2
+        return 2
+    fi
+    local directory
+    directory=$(git worktree list --porcelain \
+        | awk -v branch="refs/heads/$1" '/^worktree / {path = substr($0, 10)} $0 == "branch " branch {print path}') || return
+    if [[ -z "$directory" ]]; then
+        echo "No worktree for branch: $1. Run wtl to list worktrees." >&2
+        return 1
+    fi
+    cd -- "$directory" || return
+}
+
+_wtj() {
+    local -a branches
+    branches=(${(f)"$(wt-branches 2>/dev/null)"})
+    _describe 'worktree branch' branches
+}
+
 avb() {
     if [[ $# -lt 1 || $# -gt 2 ]]; then
         echo "Usage: avb <branch-suffix> [parent]" >&2

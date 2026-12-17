@@ -77,6 +77,9 @@ fi
 autoload -Uz compinit
 compinit
 
+# Complete worktree branches for wtj (defined in ~/.aliases).
+compdef _wtj wtj
+
 # Start a new tmux session per Alacritty window.
 if command -v tmux >/dev/null 2>&1 && [ -z "$TMUX" ] && [[ "$TERM_PROGRAM" == "alacritty" ]]; then
     exec tmux new-session
