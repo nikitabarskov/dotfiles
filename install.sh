@@ -51,9 +51,7 @@ ln -fsv "${dir}/.config/agents/AGENTS.md" "${HOME}/.codex/AGENTS.md"
 ln -fsv "${dir}/.config/.claude/settings.json" "${HOME}/.claude/settings.json"
 
 # Personal agent skills from github.com/nikitabarskov/skills.
-# Earlier versions linked these two folders into this repository.
-[ -L "${HOME}/.agents" ] && rm "${HOME}/.agents"
-[ -L "${HOME}/.claude/skills" ] && rm "${HOME}/.claude/skills"
+bash "${dir}/scripts/cleanup-skills-migration.sh" || exit 1
 if command -v skills >/dev/null 2>&1; then
   DISABLE_TELEMETRY=1 skills add nikitabarskov/skills --global \
     -a claude-code -a codex -a opencode --skill '*' --yes || exit 1

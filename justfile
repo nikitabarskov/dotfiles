@@ -1,4 +1,4 @@
-bash_files := "install.sh bootstrap.sh .aliases"
+bash_files := "install.sh bootstrap.sh .aliases scripts/cleanup-skills-migration.sh"
 sh_files := ".profile .xprofile"
 
 default:
