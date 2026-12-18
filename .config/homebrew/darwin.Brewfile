@@ -1,4 +1,4 @@
-tap "anomalyco/tap"
+tap "anomalyco/tap", trusted: true
 tap "dmtrkovalenko/fff", "https://github.com/dmtrKovalenko/homebrew-fff"
 tap "nikitabobko/tap", trusted: { formulae: ["aerospace"] }
 # Automatic configure script builder
@@ -63,12 +63,16 @@ brew "uutils-diffutils"
 brew "uutils-findutils"
 # UNIX shell (command interpreter)
 brew "zsh"
+# OpenCode V2 - the AI coding agent for the terminal
+brew "anomalyco/tap/opencode-v2"
 # Fast file search toolkit for AI agents (MCP server)
 brew "dmtrkovalenko/fff/fff-mcp", trusted: true
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace", trusted: true
+# Chromium-based web browser with a vertical tab sidebar
+cask "ardia"
 # Communication with Canon EOS cameras
 cask "canon-eos-utility"
 # Voice and text chat software
@@ -77,6 +81,8 @@ cask "discord"
 cask "duckduckgo"
 # Collaborative team software
 cask "figma"
+# Web browser
+cask "firefox@developer-edition"
 # Iosevka patched with Nerd Fonts developer icons
 cask "font-iosevka-nerd-font"
 # Iosevka Term patched with Nerd Fonts developer icons
@@ -103,13 +109,9 @@ cask "slack"
 cask "tailscale-app"
 # Messaging app with a focus on speed and security
 cask "telegram"
-# Application launcher and command palette
-cask "vicinae"
-# Chromium-based web browser with a vertical tab sidebar
-cask "ardia"
-# Web browser
-cask "firefox@developer-edition"
-# Gecko based web browser
-cask "zen"
 # Google Chromium, sans integration with Google
 cask "ungoogled-chromium"
+# Application launcher and command palette
+cask "vicinae"
+# Gecko based web browser
+cask "zen"
