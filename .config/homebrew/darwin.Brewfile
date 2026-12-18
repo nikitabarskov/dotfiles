@@ -61,6 +61,8 @@ brew "uutils-coreutils", link: false
 brew "uutils-diffutils"
 # Cross-platform Rust rewrite of the GNU findutils
 brew "uutils-findutils"
+# CLI for Git worktree management, designed for parallel AI agent workflows
+brew "worktrunk"
 # UNIX shell (command interpreter)
 brew "zsh"
 # OpenCode V2 - the AI coding agent for the terminal

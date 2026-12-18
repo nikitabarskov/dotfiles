@@ -1,0 +1,4 @@
+worktree-path = "{{ repo_path }}.worktrees/{{ branch }}"
+
+[remove]
+delete-branch = false

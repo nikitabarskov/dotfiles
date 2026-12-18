@@ -77,8 +77,17 @@ fi
 autoload -Uz compinit
 compinit
 
-# Complete worktree branches for wtj (defined in ~/.aliases).
-compdef _wtj wtj
+if command -v wt >/dev/null 2>&1; then
+    eval "$(command wt config shell init zsh)"
+
+    _wtb() {
+        (( CURRENT == 3 )) || return 1
+        local -a branches
+        branches=(${(f)"$(git for-each-ref --format='%(refname:lstrip=2)' refs/heads refs/remotes 2>/dev/null)"})
+        _describe 'base branch' branches
+    }
+    compdef _wtb wtb
+fi
 
 # Start a new tmux session per Alacritty window.
 if command -v tmux >/dev/null 2>&1 && [ -z "$TMUX" ] && [[ "$TERM_PROGRAM" == "alacritty" ]]; then

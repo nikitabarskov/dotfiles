@@ -15,6 +15,8 @@ ln -fsv "${dir}/.config/shell/agent-env.sh" "${XDG_CONFIG_HOME}/shell/agent-env.
 ln -fsv "${dir}/.gitconfig" "${HOME}/.gitconfig"
 [ -e "${XDG_CONFIG_HOME}/git" ] && rm -rf "${XDG_CONFIG_HOME}/git"
 ln -fsv "${dir}/.config/git" "${XDG_CONFIG_HOME}/git"
+mkdir -p "${XDG_CONFIG_HOME}/worktrunk"
+ln -fsv "${dir}/.config/worktrunk/config.toml" "${XDG_CONFIG_HOME}/worktrunk/config.toml"
 mkdir -p "${HOME}/.local/bin"
 ln -fsv "${dir}/scripts/sem-diff-wrapper" "${HOME}/.local/bin/sem-diff-wrapper"
 

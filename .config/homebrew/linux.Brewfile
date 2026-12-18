@@ -15,6 +15,8 @@ brew "openssh"
 brew "tcl-tk"
 # Free software distribution for the TeX typesetting system
 brew "texlive"
+# CLI for Git worktree management, designed for parallel AI agent workflows
+brew "worktrunk"
 # UNIX shell (command interpreter)
 brew "zsh"
 # Zsh port of Fish shell's history search
