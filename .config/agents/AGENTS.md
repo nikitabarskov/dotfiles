@@ -132,9 +132,6 @@ Rules:
 
 ## Context size
 
-RTK filters shell output through a Claude Code hook before it enters the
-context.
-
 - **Keep sessions short.** The cache-write cost increases with the length.
   Compact the session, or start a new one, between different tasks.
 - **Do not keep stale reads.** Use `sem_find` instead of a second read of a

@@ -33,7 +33,7 @@ just lock         # regenerate mise.lock for linux-x64 and macos-arm64
 | `bootstrap.sh`             | One-time new-machine setup                                          |
 | `justfile`                 | Task runner                                                         |
 | `.miserc.toml`             | Project-level early mise settings                                   |
-| `mise.toml`                | Tool versions (biome, claude, codex, rtk, just)                     |
+| `mise.toml`                | Tool versions (just, node, oxfmt, shellcheck, shfmt)                |
 | `.config/mise/`            | Global mise tools, lockfile, and early settings                     |
 | `.config/agents/AGENTS.md` | Global AI agent instructions (symlinked to Claude, OpenCode, Codex) |
 | `.config/git/`             | Per-context git configs (nikitabarskov, hirn.studio, deepinsight)   |
@@ -55,7 +55,7 @@ committing — it both formats and lints. `biome.json` exempts
 ## Global agent instructions
 
 `.config/agents/AGENTS.md` is the single source of truth for global coding
-preferences, principles, and shared tool instructions (sem, inspect, fff, RTK).
+preferences, principles, and shared tool instructions (sem, inspect, fff).
 `install.sh` symlinks it to:
 
 - `~/.claude/CLAUDE.md`
@@ -65,10 +65,8 @@ preferences, principles, and shared tool instructions (sem, inspect, fff, RTK).
 Edit `.config/agents/AGENTS.md` to update global preferences; re-run
 `install.sh` to propagate (symlinks mean it's live immediately).
 
-**Do not run `rtk init --global`** — it replaces `~/.claude/CLAUDE.md` with a
-real file, breaking the symlink. RTK instructions are managed manually in
-`.config/agents/AGENTS.md`. If the symlink breaks, restore it with
-`bash ./install.sh`.
+Keep the three symlinks intact. If a tool replaces one with a regular file,
+restore the link with `bash ./install.sh`.
 
 ## Agent skills
 
