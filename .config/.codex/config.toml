@@ -1,5 +1,5 @@
-model = "gpt-6.2-sol"
-model_reasoning_effort = "low"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 service_tier = "default"
 
 [mcp_servers.fff]
@@ -64,8 +64,12 @@ trust_level = "trusted"
 [projects."/Users/nikitabarskov/personal/autoconsent"]
 trust_level = "trusted"
 
+[projects."/Users/nikitabarskov/personal/skills"]
+trust_level = "trusted"
+
 [tui]
 screen_reader_detection_done = true
+recap_2026_seen = true
 
 [tui.model_availability_nux]
 "gpt-6.1-sol" = 4
