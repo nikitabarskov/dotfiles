@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "enabled_providers": ["anthropic", "openai"],
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "anthropic", "effect": "allow" },
+    { "action": "provider.use", "resource": "claude-agent", "effect": "allow" },
+    { "action": "provider.use", "resource": "openai", "effect": "allow" },
+  ],
   "permission": {
     "fff_*": "allow",
     "inspect_*": "allow",
