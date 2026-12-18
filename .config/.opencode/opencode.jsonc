@@ -28,7 +28,14 @@
       "type": "local",
     },
     "weave": {
-      "command": ["weave-mcp"],
+      // OpenCode 2.6.4 requires cache hints missing from Weave 0.7.0's tools/list.
+      "command": [
+        "bash",
+        "-o",
+        "pipefail",
+        "-c",
+        "weave-mcp | jq --unbuffered -c 'if .result.tools? then .result |= ({ttlMs: 0, cacheScope: \"private\"} + .) else . end'",
+      ],
       "enabled": true,
       "type": "local",
     },
