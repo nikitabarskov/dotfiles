@@ -105,3 +105,11 @@ cask "tailscale-app"
 cask "telegram"
 # Application launcher and command palette
 cask "vicinae"
+# Chromium-based web browser with a vertical tab sidebar
+cask "ardia"
+# Web browser
+cask "firefox@developer-edition"
+# Gecko based web browser
+cask "zen"
+# Google Chromium, sans integration with Google
+cask "ungoogled-chromium"
