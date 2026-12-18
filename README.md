@@ -85,42 +85,6 @@ Add or change a skill in the skills repository, push, then run:
 skills update --global --yes
 ```
 
-### Migration from `.agents/skills`
-
-Skills used to live in this repository at `.agents/skills`, and `install.sh`
-linked `~/.agents` and `~/.claude/skills` to that folder. They moved to
-[nikitabarskov/skills](https://github.com/nikitabarskov/skills), with the same
-skill names.
-
-To migrate a machine that ran an older `install.sh`, on macOS or Linux:
-
-```bash
-git pull
-mise install
-bash ./install.sh
-```
-
-`install.sh` runs `scripts/cleanup-skills-migration.sh` first. To clean up
-without the rest of `install.sh`, run the script by itself, then install the
-skills:
-
-```bash
-bash ./scripts/cleanup-skills-migration.sh
-skills add nikitabarskov/skills --global -a claude-code -a codex -a opencode --skill '*' --yes
-```
-
-The script:
-
-- Removes the `~/.agents` and `~/.claude/skills` symlinks that point into this
-  repository. It keeps symlinks that point anywhere else.
-- Deletes the leftover `.agents/` folder in this repository. It holds only
-  copies that Claude syncs again by itself.
-- Stops without changes to `.agents/` if git still tracks files there, because
-  that means the checkout is older than the migration.
-
-The script is safe to run more than once. Remove it and this section when every
-machine has migrated.
-
 ## Git signing
 
 SSH signing via 1Password. Socket at `~/.1password/agent.sock`. Per-context git
