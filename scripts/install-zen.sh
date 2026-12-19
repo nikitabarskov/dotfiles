@@ -4,9 +4,12 @@
 #
 # Integrity checks, in order:
 #   1. GitHub build attestation (gh attestation verify). Strong: proves the
-#      file was built by the zen-browser/desktop repository.
-#   2. Fallback: the SHA-256 digest GitHub stores for the release asset.
-#      Weak: detects corruption, but not a compromised release. The script prints a warning when it uses this.
+#      file was built by the zen-browser/desktop repository. If an attestation
+#      exists for the file and does not verify, the script stops.
+#   2. Fallback, only when no attestation exists for the file: the SHA-256
+#      digest GitHub stores for the release asset. Weak: detects corruption,
+#      but not a compromised release. The script prints a warning when it uses
+#      this.
 #
 # Usage: install-zen.sh [tag]     (default: latest release)
 
@@ -26,6 +29,18 @@ fail() {
 
 require_command() {
   command -v "$1" >/dev/null || fail "'$1' is required. Install it and run again."
+}
+
+# Succeeds if GitHub has at least one attestation for the digest, fails if it
+# has none, and stops the script if the lookup itself fails.
+has_attestation() {
+  local response
+  if response="$(gh api "repos/$REPOSITORY/attestations/$1" --jq '.attestations | length' 2>&1)"; then
+    [[ "$response" -gt 0 ]]
+    return
+  fi
+  [[ "$response" == *"HTTP 404"* ]] && return 1
+  fail "could not look up build attestations: $response"
 }
 
 [[ "$(uname)" == "Linux" ]] || fail "this script supports Linux only."
@@ -68,24 +83,35 @@ fi
 # final swap is a rename and the download does not fill a tmpfs /tmp.
 mkdir -p "$INSTALL_ROOT" "$BIN_DIRECTORY" "$APPLICATIONS_DIRECTORY"
 work_directory="$(mktemp -d "$INSTALL_ROOT/.zen-install.XXXXXXXXXX")"
-trap 'rm -rf "$work_directory"' EXIT
+previous_directory="$work_directory/previous"
+
+# If the script stops between moving the old install aside and moving the new
+# one in, put the old install back before deleting the work directory.
+cleanup() {
+  if [[ ! -d "$INSTALL_DIRECTORY" && -d "$previous_directory" ]]; then
+    mv "$previous_directory" "$INSTALL_DIRECTORY"
+    echo "Restored the previous install." >&2
+  fi
+  rm -rf "$work_directory"
+}
+trap cleanup EXIT
 
 echo "Downloading $ASSET_NAME"
 gh release download "$tag" --repo "$REPOSITORY" --pattern "$ASSET_NAME" --dir "$work_directory"
 tarball="$work_directory/$ASSET_NAME"
 
 echo "Verifying integrity"
-attestation_log="$work_directory/attestation.log"
-if gh attestation verify "$tarball" --repo "$REPOSITORY" >"$attestation_log" 2>&1; then
+actual_digest="sha256:$(sha256sum "$tarball" | cut -d' ' -f1)"
+if has_attestation "$actual_digest"; then
+  gh attestation verify "$tarball" --repo "$REPOSITORY" ||
+    fail "build attestation did not verify. Nothing was installed."
   echo "OK: build attestation verified."
 else
-  echo "WARNING: build attestation check failed:" >&2
-  sed 's/^/  /' "$attestation_log" >&2
+  echo "WARNING: GitHub has no build attestation for $ASSET_NAME." >&2
   echo "WARNING: falling back to the GitHub asset digest (weaker check)." >&2
   expected_digest="$(gh release view "$tag" --repo "$REPOSITORY" --json assets \
     --jq ".assets[] | select(.name == \"$ASSET_NAME\") | .digest")"
   [[ "$expected_digest" == sha256:* ]] || fail "GitHub has no SHA-256 digest for $ASSET_NAME."
-  actual_digest="sha256:$(sha256sum "$tarball" | cut -d' ' -f1)"
   [[ "$actual_digest" == "$expected_digest" ]] ||
     fail "digest mismatch. expected $expected_digest, got $actual_digest. Nothing was installed."
   echo "OK: SHA-256 digest matches GitHub's record."
@@ -98,7 +124,6 @@ tar -xJf "$tarball" -C "$extract_directory"
 [[ -x "$extract_directory/zen/zen" ]] || fail "unexpected archive layout. Nothing was installed."
 
 echo "Installing to $INSTALL_DIRECTORY"
-previous_directory="$work_directory/previous"
 if [[ -d "$INSTALL_DIRECTORY" ]]; then
   mv "$INSTALL_DIRECTORY" "$previous_directory"
 fi
