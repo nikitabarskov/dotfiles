@@ -1,8 +1,8 @@
 # YubiKey for sudo, login, screen lock, and 1Password (Fedora)
 
-A YubiKey touch plus its FIDO2 PIN replaces the password for `sudo`, the console
-login, the `i3lock` screen lock, and every polkit prompt. 1Password unlock and
-its SSH key approvals use polkit, so they work the same way.
+A YubiKey touch replaces the password for `sudo`, the console login, the
+`i3lock` screen lock, and every polkit prompt. 1Password unlock and its SSH key
+approvals use polkit, so they work the same way.
 
 Nothing here is managed by `install.sh`. The files live in `/etc/`, so repeat
 the steps below on a new machine.
@@ -11,13 +11,13 @@ the steps below on a new machine.
 
 PAM (the Linux login framework) runs a stack of modules for each service. The
 module `pam_u2f` asks the YubiKey for a FIDO2 signature. The key signs only
-after you touch it and enter the PIN. PAM checks the signature against the
-public key stored in `/etc/u2f_mappings`. The module is marked `sufficient`, so
-success ends the stack. If the key is absent or the check fails, PAM falls
-through to fingerprint and password.
+after you touch it. PAM checks the signature against the public key stored in
+`/etc/u2f_mappings`. The module is marked `sufficient`, so success ends the
+stack. If the key is absent or the check fails, PAM falls through to fingerprint
+and password.
 
 ```
-sudo, login, polkit-1 ──> yubikey-sufficient ──> pam_u2f (touch + PIN)
+sudo, login, polkit-1 ──> yubikey-sufficient ──> pam_u2f (touch)
                       └─> system-auth          ──> fingerprint, password
 ```
 
@@ -38,7 +38,7 @@ Files in `/etc/pam.d/` override the packaged ones in `/usr/lib/pam.d/`, so
 package updates do not replace them. The shared snippet is:
 
 ```pam
-auth       sufficient     pam_u2f.so authfile=/etc/u2f_mappings origin=pam://nikita.workstation cue pinverification=1
+auth       sufficient     pam_u2f.so authfile=/etc/u2f_mappings origin=pam://nikita.workstation cue userpresence=1
 ```
 
 - `authfile=/etc/u2f_mappings` is a central file owned by root, so code running
@@ -47,8 +47,10 @@ auth       sufficient     pam_u2f.so authfile=/etc/u2f_mappings origin=pam://nik
   differs, authentication fails. The hostname is pinned, so renaming the machine
   does not break the keys. Changing the origin means re-enrolling.
 - `cue` prints a "touch your key" message.
-- `pinverification=1` requires the FIDO2 PIN, so a stolen key alone is not
-  enough.
+- `userpresence=1` requires the physical touch.
+
+There is no PIN. Anyone who holds a key gets all of this access. See
+[Options for later](#options-for-later) to change that.
 
 `/etc/pam.d/polkit-1` is the full file:
 
@@ -70,16 +72,7 @@ session    include      system-auth
    sudo dnf install pam-u2f pamu2fcfg yubikey-manager
    ```
 
-2. Set a FIDO2 PIN on each key. Use at least 8 characters. The key blocks after
-   8 wrong attempts in a row, and a block needs a FIDO reset that erases all
-   FIDO credentials on the key. To forbid short PINs later, run
-   `ykman fido access set-min-length 8`.
-
-   ```sh
-   ykman fido access change-pin
-   ```
-
-3. Enroll the keys into the central file. Plug in one key at a time and touch it
+2. Enroll the keys into the central file. Plug in one key at a time and touch it
    when it blinks. Use the same origin for every key.
 
    ```sh
@@ -100,22 +93,22 @@ session    include      system-auth
    `user:key1:key2`. The file holds public keys and key handles, not secrets.
    Keep it out of git anyway.
 
-4. Create the shared snippet. Replace the origin with your hostname.
+3. Create the shared snippet. Replace the origin with your hostname.
 
    ```sh
-   echo 'auth       sufficient     pam_u2f.so authfile=/etc/u2f_mappings origin=pam://'"$(hostname)"' cue pinverification=1' \
+   echo 'auth       sufficient     pam_u2f.so authfile=/etc/u2f_mappings origin=pam://'"$(hostname)"' cue userpresence=1' \
      | sudo tee /etc/pam.d/yubikey-sufficient
    ```
 
-5. Add `auth include yubikey-sufficient` as the **first** `auth` line of
+4. Add `auth include yubikey-sufficient` as the **first** `auth` line of
    `/etc/pam.d/sudo`, `/etc/pam.d/login`, and `/etc/pam.d/polkit-1`. If the file
    does not exist in `/etc/pam.d/`, copy it from `/usr/lib/pam.d/` first. Keep a
    root shell open while you test, so a mistake cannot lock you out.
 
-6. Test in a second terminal. Test each key alone.
+5. Test in a second terminal. Test each key alone.
 
    ```sh
-   sudo -k && sudo true     # touch the key, then enter the PIN
+   sudo -k && sudo true     # touch the key
    pkexec true              # same stack, used by 1Password
    ```
 
@@ -130,9 +123,9 @@ session    include      system-auth
 
 If unlock fails within milliseconds, no polkit agent is running.
 
-Keep the PINs of both keys in 1Password, and keep the master password and Secret
-Key backed up elsewhere. Do not switch 1Password to a mode where only the key
-unlocks it.
+Keep the master password and Secret Key backed up elsewhere. Do not switch
+1Password to a mode where only the key unlocks it. If you add a PIN later, store
+the PIN of each key in 1Password.
 
 ## Migration from pam_yubico (done 2026-12-19)
 
@@ -158,17 +151,67 @@ closed the old weakness that `~/.yubico/` was writable by your own user.
 2. **`su` and `sshd` are not covered.** This is intentional.
 3. **`/etc/pam.d/lightdm.rpmsave` is stale.** It still names
    `yubikey-sufficient` but nothing reads it. It can be deleted.
-4. **PIN and touch are one factor set.** A thief with the key needs your PIN,
-   but knowing the PIN and holding the key gives root through `sudo`. Fall back
-   to `required` plus the password if that is too weak.
+4. **Touch is the only factor.** A thief with a key gets root through `sudo`,
+   unlocks the screen, and logs in on a console. See
+   [Options for later](#options-for-later).
+
+## Options for later
+
+Options 1 and 4 change the shared snippet `/etc/pam.d/yubikey-sufficient`. Test
+with a root shell open.
+
+1. **Require a PIN with the touch.** Closes most of the stolen-key risk.
+   - Set a FIDO2 PIN on each key (at least 8 characters). Both keys must have
+     one, or the key without a PIN is rejected.
+
+     ```sh
+     ykman fido access change-pin
+     ```
+
+   - Add `pinverification=1` to the `pam_u2f` line. The prompt appears on every
+     `sudo`, polkit prompt, `i3lock` unlock, and login while the key is plugged
+     in. `sudo` still caches its authorization for a few minutes.
+   - The key blocks after 8 wrong PINs in a row. Unblocking needs a FIDO reset
+     that erases all FIDO credentials on the key, including website passkeys.
+     Keep the PIN in 1Password.
+   - To forbid short PINs, run `ykman fido access set-min-length 8`. It applies
+     the next time a PIN is set.
+   - Enrolling with `pamu2fcfg -N` stores the PIN flag in the credential. This
+     is redundant with the PAM option.
+2. **Require the key and the password.** A second factor needs the key after the
+   password check. Fedora's `system-auth` accepts a correct password with
+   `sufficient`, which ends the stack, so a `required` key line placed after it
+   never runs. Use the authselect feature instead. It rewrites `system-auth` for
+   every service that includes it, so it replaces the shared snippet and the
+   three includes.
+
+   ```sh
+   sudo authselect enable-feature with-pam-u2f-2fa
+   ```
+
+   The feature adds `pam_u2f.so cue` with no `authfile` or `origin`. Put those
+   in `/etc/security/pam_u2f.conf`, which `pam_u2f` reads for default arguments:
+
+   ```
+   authfile=/etc/u2f_mappings
+   origin=pam://<hostname>
+   ```
+
+   Then remove the three `yubikey-sufficient` includes, so the key is not
+   accepted alone. This is the strongest option and the least convenient.
+
+3. **Use a fingerprint instead of a PIN.** A YubiKey Bio supports
+   `userverification=1`. A YubiKey 5C NFC does not.
+4. **Cover graphical login.** Add an `/etc/pam.d/lightdm` that includes
+   `yubikey-sufficient`.
 
 ## Recovery
 
 - Key lost or broken: PAM falls through to fingerprint, then password. Nothing
   locks you out. Use the spare key, which is enrolled in `/etc/u2f_mappings`.
-- Key blocked after 8 wrong PINs: reset the FIDO application with
-  `ykman fido reset`, then re-enroll with `pamu2fcfg`. This erases all FIDO
-  credentials on that key, including website passkeys.
+- Key blocked after 8 wrong PINs (only if you set one): reset the FIDO
+  application with `ykman fido reset`, then re-enroll with `pamu2fcfg`. This
+  erases all FIDO credentials on that key, including website passkeys.
 - A bad PAM edit can lock you out of `sudo`. Keep a root shell open while you
   edit, or boot a live USB and revert the file.
 - To disable the key everywhere, remove the `auth include yubikey-sufficient`
