@@ -46,6 +46,26 @@ just lock         # regenerate mise.lock for linux-x64 and macos-arm64
 - **Linux**: links `i3/config`, `linux.Brewfile`, GTK/HiDPI settings,
   `xprofile`, `Xresources`
 
+## Zen Browser (Linux)
+
+Zen has no distro package that fits the 1Password integration, so
+`scripts/install-zen.sh` installs the official tarball into
+`~/.tarball-installations/zen`. The directory is user-writable, so Zen's
+built-in updater works. `install.sh` does not call it; run it by hand.
+Close Zen first, the script refuses to replace a running install.
+
+```bash
+scripts/install-zen.sh          # latest release
+scripts/install-zen.sh 1.27.1b  # specific tag
+```
+
+The script needs `gh` (logged in), `jq`, `sha256sum`, and `tar`. It verifies the
+download with `gh attestation verify`. Zen publishes no attestations today, so
+it falls back to the SHA-256 digest GitHub stores for the asset and prints a
+warning. That fallback detects corruption, not a compromised release.
+
+For 1Password, `zen-bin` must be in `/etc/1password/custom_allowed_browsers`.
+
 ## Formatting
 
 Biome handles JSON files. Indent style is **tabs**. Run `just fix` before
