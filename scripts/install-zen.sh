@@ -52,7 +52,6 @@ aarch64 | arm64) architecture="aarch64" ;;
 esac
 
 require_command gh
-require_command jq
 require_command sha256sum
 require_command tar
 gh auth status >/dev/null 2>&1 || fail "run 'gh auth login' first."
