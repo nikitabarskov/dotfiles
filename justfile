@@ -1,4 +1,4 @@
-bash_files := "install.sh bootstrap.sh .aliases scripts/install-zen.sh scripts/remove-headroom.sh scripts/remove-tokensave.sh"
+bash_files := "install.sh bootstrap.sh .aliases scripts/remove-headroom.sh scripts/remove-tokensave.sh"
 python_files := "scripts/clean-agent-config.py"
 sh_files := ".profile .xprofile"
 
