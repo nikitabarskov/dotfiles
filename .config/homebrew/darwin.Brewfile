@@ -1,6 +1,6 @@
-tap "anomalyco/tap", trusted: true
-tap "dmtrkovalenko/fff", "https://github.com/dmtrKovalenko/homebrew-fff"
-tap "nikitabobko/tap", trusted: { formulae: ["aerospace"] }
+tap "anomalyco/tap", trusted: { formulae: ["opencode-v2"] }
+tap "dmtrkovalenko/fff", "https://github.com/dmtrKovalenko/homebrew-fff", trusted: { formulae: ["fff-mcp"] }
+tap "nikitabobko/tap", trusted: { casks: ["aerospace"] }
 # Automatic configure script builder
 brew "autoconf"
 # Collection of over 500 reusable autoconf macros
@@ -68,11 +68,11 @@ brew "zsh"
 # OpenCode V2 - the AI coding agent for the terminal
 brew "anomalyco/tap/opencode-v2"
 # Fast file search toolkit for AI agents (MCP server)
-brew "dmtrkovalenko/fff/fff-mcp", trusted: true
+brew "dmtrkovalenko/fff/fff-mcp"
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # AeroSpace is an i3-like tiling window manager for macOS
-cask "nikitabobko/tap/aerospace", trusted: true
+cask "nikitabobko/tap/aerospace"
 # Chromium-based web browser with a vertical tab sidebar
 cask "ardia"
 # Communication with Canon EOS cameras
