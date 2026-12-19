@@ -21,6 +21,10 @@ readonly INSTALL_DIRECTORY="$INSTALL_ROOT/zen"
 readonly BIN_DIRECTORY="$HOME/.local/bin"
 readonly APPLICATIONS_DIRECTORY="$HOME/.local/share/applications"
 readonly DESKTOP_FILE="$APPLICATIONS_DIRECTORY/zen.desktop"
+readonly MIME_APPS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/mimeapps.list"
+# An older manual, root-owned install that cannot update itself.
+readonly LEGACY_DIRECTORY="/opt/zen"
+readonly LEGACY_LINK="/usr/local/bin/zen"
 
 fail() {
   echo "error: $*" >&2
@@ -41,6 +45,29 @@ has_attestation() {
   fi
   [[ "$response" == *"HTTP 404"* ]] && return 1
   fail "could not look up build attestations: $response"
+}
+
+# Replace desktop entries that start the legacy install with DESKTOP_FILE in
+# MIME_APPS_FILE, delete those entries, and tell the user how to delete the
+# legacy install, which needs root. Only the legacy entry's own associations
+# change; other default apps stay as they are.
+replace_legacy_install() {
+  local entry name
+  [[ -f "$DESKTOP_FILE" ]] || return 0
+  for entry in "$APPLICATIONS_DIRECTORY"/*.desktop; do
+    [[ -f "$entry" && "$entry" != "$DESKTOP_FILE" ]] || continue
+    grep -qF "Exec=$LEGACY_DIRECTORY/" "$entry" || continue
+    name="${entry##*/}"
+    if [[ -f "$MIME_APPS_FILE" ]]; then
+      sed -i --follow-symlinks "s/\([=;]\)${name//./\\.}\(;\|$\)/\1${DESKTOP_FILE##*/}\2/g" "$MIME_APPS_FILE"
+    fi
+    rm -- "$entry"
+    echo "Replaced $name with ${DESKTOP_FILE##*/} in default apps and deleted it."
+  done
+  if [[ -d "$LEGACY_DIRECTORY" || "$(readlink "$LEGACY_LINK" || true)" == "$LEGACY_DIRECTORY/"* ]]; then
+    echo "WARNING: an old root-owned Zen is still in $LEGACY_DIRECTORY. Delete it with:" >&2
+    echo "  sudo rm -rf $LEGACY_DIRECTORY $LEGACY_LINK" >&2
+  fi
 }
 
 [[ "$(uname)" == "Linux" ]] || fail "this script supports Linux only."
@@ -70,7 +97,8 @@ echo "Target release: $tag"
 installed_version_file="$INSTALL_DIRECTORY/application.ini"
 if [[ -f "$installed_version_file" ]] &&
   grep -qxF "Version=$tag" "$installed_version_file"; then
-  echo "Already at $tag. Nothing to do."
+  echo "Already at $tag."
+  replace_legacy_install
   exit 0
 fi
 
@@ -170,4 +198,5 @@ if command -v update-desktop-database >/dev/null; then
   update-desktop-database "$APPLICATIONS_DIRECTORY"
 fi
 
+replace_legacy_install
 echo "Installed Zen $tag."
