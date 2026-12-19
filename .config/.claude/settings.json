@@ -5,10 +5,7 @@
   },
   "model": "opus[1m]",
   "disableAllHooks": true,
-  "enabledPlugins": {
-    "figma@claude-plugins-official": true,
-    "mattpocock-skills@claude-plugins-official": true
-  },
+  "enabledPlugins": {},
   "effortLevel": "medium",
   "tui": "fullscreen",
   "theme": "auto",
