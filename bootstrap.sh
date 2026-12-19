@@ -111,12 +111,12 @@ elif [[ "$OSTYPE" == "linux"* ]] || [[ "$(uname -s)" == "Linux" ]]; then
     sudo dnf install -y 1password 1password-cli
   elif command -v apt-get &>/dev/null; then
     # Ubuntu/Debian
-    curl -sS https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/keyrings/1password-archive-keyring.gpg
+    curl -fsS https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/keyrings/1password-archive-keyring.gpg
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/$(dpkg --print-architecture) stable main" | sudo tee /etc/apt/sources.list.d/1password.list
     sudo mkdir -p /etc/debsig/policies/AC2D62742012EA22/
-    curl -sS https://downloads.1password.com/linux/debian/debsig/1password.pol | sudo tee /etc/debsig/policies/AC2D62742012EA22/1password.pol
+    curl -fsS https://downloads.1password.com/linux/debian/debsig/1password.pol | sudo tee /etc/debsig/policies/AC2D62742012EA22/1password.pol
     sudo mkdir -p /usr/share/debsig/keyrings/AC2D62742012EA22
-    curl -sS https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/debsig/keyrings/AC2D62742012EA22/debsig.gpg
+    curl -fsS https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/debsig/keyrings/AC2D62742012EA22/debsig.gpg
     sudo apt-get update
     sudo apt-get install -y 1password 1password-cli
   fi
@@ -143,15 +143,21 @@ echo "[INFO] Setting up temporary git configuration..."
 mkdir -p "${TMP_DIR}/.config/git"
 ls -la "${TMP_DIR}/dotfiles.git"
 cp "${TMP_DIR}/dotfiles.git/.gitconfig" "${TMP_DIR}/.gitconfig"
-cp "${TMP_DIR}/dotfiles.git/nikitabarskov.gitconfig" "${TMP_DIR}/.config/git/nikitabarskov.gitconfig"
-cp "${TMP_DIR}/dotfiles.git/hirn.studio.gitconfig" "${TMP_DIR}/.config/git/hirn.studio.gitconfig"
-[ -f "${TMP_DIR}/dotfiles.git/deepinsight.gitconfig" ] && cp "${TMP_DIR}/dotfiles.git/deepinsight.gitconfig" "${TMP_DIR}/.config/git/deepinsight.gitconfig"
-cp "${TMP_DIR}/dotfiles.git/ignore" "${TMP_DIR}/.config/git/ignore"
+cp "${TMP_DIR}/dotfiles.git/.config/git/nikitabarskov.gitconfig" "${TMP_DIR}/.config/git/nikitabarskov.gitconfig"
+cp "${TMP_DIR}/dotfiles.git/.config/git/hirn.studio.gitconfig" "${TMP_DIR}/.config/git/hirn.studio.gitconfig"
+if [ -f "${TMP_DIR}/dotfiles.git/.config/git/deepinsight.gitconfig" ]; then
+  cp "${TMP_DIR}/dotfiles.git/.config/git/deepinsight.gitconfig" "${TMP_DIR}/.config/git/deepinsight.gitconfig"
+fi
+cp "${TMP_DIR}/dotfiles.git/.config/git/ignore" "${TMP_DIR}/.config/git/ignore"
 
 # Clone proper repo to ~/personal/dotfiles
 echo "[INFO] Cloning dotfiles repository to ~/personal/dotfiles..."
 mkdir -p "${HOME}/personal"
-env HOME="${TMP_DIR}" "${BREW_PREFIX}"/bin/git clone git@github.com:nikitabarskov/dotfiles.git "${HOME}/personal/dotfiles"
+if [[ -d "${HOME}/personal/dotfiles/.git" ]]; then
+  echo "[INFO] ~/personal/dotfiles already exists. Skipping the clone."
+else
+  env HOME="${TMP_DIR}" "${BREW_PREFIX}"/bin/git clone git@github.com:nikitabarskov/dotfiles.git "${HOME}/personal/dotfiles"
+fi
 
 # Run install.sh
 echo "[INFO] Running install.sh..."
