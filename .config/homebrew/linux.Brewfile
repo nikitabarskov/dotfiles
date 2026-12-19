@@ -82,3 +82,5 @@ brew "tcl-tk"
 brew "texlive"
 # Zsh port of Fish shell's history search
 brew "zsh-history-substring-search"
+# Monitor your AI coding tool quotas from a single TUI dashboard
+brew "janekbaraniewski/tap/openusage"
