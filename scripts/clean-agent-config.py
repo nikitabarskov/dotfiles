@@ -12,6 +12,9 @@ import tomllib
 
 home = Path.home()
 config_home = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
+modes = {"headroom", "tokensave"}
+if len(sys.argv) < 2 or sys.argv[1] not in modes:
+    raise SystemExit(f"usage: {sys.argv[0]} {{{'|'.join(sorted(modes))}}} [root ...]")
 mode, *roots = sys.argv[1:]
 names = {"tokensave"} if mode == "tokensave" else {"headroom", "serena", "codebase-memory-mcp"}
 tool = re.compile(r"(?<![a-z0-9])(?:" + "|".join(sorted(names)) + r")(?![a-z0-9])", re.I)
@@ -106,11 +109,15 @@ def clean_file(path):
         updated = clean_toml(original)
     else:
         text = original
+        has_comments = False
         if ".jsonc" in path.name:
+            has_comments = any(match[1] is None for match in jsonc_comments.finditer(text))
             text = jsonc_comments.sub(lambda match: match[1] or " ", text)
             text = jsonc_commas.sub(lambda match: match[1] or "", text)
         settings = json.loads(text)
         clean = clean_settings(settings)
+        if has_comments and clean != settings:
+            raise ValueError("has comments that a rewrite would delete. Remove the tool's entries by hand, then rerun")
         updated = json.dumps(clean, indent=2, ensure_ascii=False) + "\n" if clean != settings else original
         if clean_settings(clean) != clean:
             raise ValueError(f"Could not fully clean {path}")
