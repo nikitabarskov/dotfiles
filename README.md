@@ -51,8 +51,8 @@ just lock         # regenerate mise.lock for linux-x64 and macos-arm64
 Zen has no distro package that fits the 1Password integration, so
 `scripts/install-zen.sh` installs the official tarball into
 `~/.tarball-installations/zen`. The directory is user-writable, so Zen's
-built-in updater works. `install.sh` does not call it; run it by hand.
-Close Zen first, the script refuses to replace a running install.
+built-in updater works. `install.sh` does not call it; run it by hand. Close Zen
+first, the script refuses to replace a running install.
 
 ```bash
 scripts/install-zen.sh          # latest release
