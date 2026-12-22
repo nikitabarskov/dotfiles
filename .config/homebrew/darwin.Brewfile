@@ -1,5 +1,6 @@
 tap "anomalyco/tap", trusted: { formulae: ["opencode-v2"] }
-tap "dmtrkovalenko/fff", "https://github.com/dmtrKovalenko/homebrew-fff", trusted: { formulae: ["fff-mcp"] }
+tap "dmtrkovalenko/fff", trusted: { formulae: ["fff-mcp"] }
+tap "janekbaraniewski/tap", trusted: { formulae: ["openusage"] }
 tap "nikitabobko/tap", trusted: { casks: ["aerospace"] }
 # Automatic configure script builder
 brew "autoconf"
@@ -69,6 +70,8 @@ brew "zsh"
 brew "anomalyco/tap/opencode-v2"
 # Fast file search toolkit for AI agents (MCP server)
 brew "dmtrkovalenko/fff/fff-mcp"
+# Monitor your AI coding tool quotas from a single TUI dashboard
+brew "janekbaraniewski/tap/openusage"
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # AeroSpace is an i3-like tiling window manager for macOS
@@ -97,8 +100,6 @@ cask "ghostty"
 cask "helium-browser"
 # App to write, plan, collaborate, and get organised
 cask "notion"
-# AI usage tracker for Cursor, Claude Code, Codex, Copilot and more
-cask "openusage"
 # Replacement for Docker Desktop
 cask "orbstack"
 # Terminal multiplexer with persistent sessions
