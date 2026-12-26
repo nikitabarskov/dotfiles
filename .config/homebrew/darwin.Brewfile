@@ -1,7 +1,8 @@
-tap "anomalyco/tap", trusted: { formulae: ["opencode-v2"] }
-tap "dmtrkovalenko/fff", trusted: { formulae: ["fff-mcp"] }
-tap "janekbaraniewski/tap", trusted: { formulae: ["openusage"] }
-tap "nikitabobko/tap", trusted: { casks: ["aerospace"] }
+tap "anomalyco/tap"
+tap "dmtrkovalenko/fff"
+tap "janekbaraniewski/tap"
+tap "nikitabobko/tap"
+tap "sidwebworks/tap"
 # Automatic configure script builder
 brew "autoconf"
 # Collection of over 500 reusable autoconf macros
@@ -67,15 +68,19 @@ brew "worktrunk"
 # UNIX shell (command interpreter)
 brew "zsh"
 # OpenCode V2 - the AI coding agent for the terminal
-brew "anomalyco/tap/opencode-v2"
+brew "anomalyco/tap/opencode-v2", trusted: true
 # Fast file search toolkit for AI agents (MCP server)
-brew "dmtrkovalenko/fff/fff-mcp"
+brew "dmtrkovalenko/fff/fff-mcp", trusted: true
 # Monitor your AI coding tool quotas from a single TUI dashboard
-brew "janekbaraniewski/tap/openusage"
+brew "janekbaraniewski/tap/openusage", trusted: true
+# Keyboard-first local code review, with Claude as a second reader
+brew "sidwebworks/tap/nit", trusted: true
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
+# Command-line interface for 1Password
+cask "1password-cli"
 # AeroSpace is an i3-like tiling window manager for macOS
-cask "nikitabobko/tap/aerospace"
+cask "nikitabobko/tap/aerospace", trusted: true
 # Chromium-based web browser with a vertical tab sidebar
 cask "ardia"
 # Communication with Canon EOS cameras
